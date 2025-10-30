@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Fontes de Energia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>⚡ Sistema de Controle de Energia</h1>
+            <div class="header-controls">
+                <button id="startBtn" class="btn btn-success">▶ Iniciar</button>
+                <button id="stopBtn" class="btn btn-danger" disabled>⏹ Parar</button>
+                <button id="refreshBtn" class="btn btn-secondary">🔄 Atualizar</button>
+                <span class="status-indicator" id="systemStatus">Sistema Parado</span>
+            </div>
+        </header>
+
+        <!-- Dashboard Principal -->
+        <div class="dashboard">
+            <!-- Consumo Atual -->
+            <div class="card card-primary">
+                <h2>📊 Consumo da Carga</h2>
+                <div class="metric-large">
+                    <span id="loadPower">0.00</span> <span class="unit">kW</span>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-item">
+                        <span class="metric-label">Custo Atual</span>
+                        <span class="metric-value" id="currentCost">R$ 0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumo da Sessão -->
+            <div class="card card-info">
+                <h2>📈 Resumo da Sessão</h2>
+                <div class="metric-row">
+                    <div class="metric-item">
+                        <span class="metric-label">Consumo Total</span>
+                        <span class="metric-value" id="totalConsumption">0.000 kWh</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Custo Total</span>
+                        <span class="metric-value" id="totalCost">R$ 0.00</span>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-item">
+                        <span class="metric-label">Duração</span>
+                        <span class="metric-value" id="sessionDuration">0.00 h</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Potência Média</span>
+                        <span class="metric-value" id="avgPower">0.00 kW</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Economia -->
+            <div class="card card-success">
+                <h2>💰 Análise de Economia</h2>
+                <div class="metric-large">
+                    <span id="savings">R$ 0.00</span>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-item">
+                        <span class="metric-label">Economia</span>
+                        <span class="metric-value" id="savingsPercent">0.00%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fontes de Energia -->
+        <div class="sources-grid">
+            <!-- Solar -->
+            <div class="card source-card" id="solarCard">
+                <div class="source-header">
+                    <h3>☀️ Solar</h3>
+                    <span class="source-status" id="solarStatus">Inativa</span>
+                </div>
+                <div class="source-metrics">
+                    <div class="metric-row">
+                        <span class="metric-label">Tensão:</span>
+                        <span class="metric-value" id="solarVoltage">0.0 V</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Corrente:</span>
+                        <span class="metric-value" id="solarCurrent">0.0 A</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Potência:</span>
+                        <span class="metric-value" id="solarPower">0.0 kW</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Irradiância:</span>
+                        <span class="metric-value" id="solarIrradiance">0.0 W/m²</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Custo:</span>
+                        <span class="metric-value">R$ 0.00/kWh</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Prioridade:</span>
+                        <span class="metric-value" id="solarPriority">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bateria -->
+            <div class="card source-card" id="batteryCard">
+                <div class="source-header">
+                    <h3>🔋 Bateria</h3>
+                    <span class="source-status" id="batteryStatus">Inativa</span>
+                </div>
+                <div class="source-metrics">
+                    <div class="metric-row">
+                        <span class="metric-label">SOC:</span>
+                        <span class="metric-value" id="batterySoc">0.0%</span>
+                    </div>
+                    <div class="battery-bar">
+                        <div class="battery-fill" id="batteryFill" style="width: 0%"></div>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Tensão:</span>
+                        <span class="metric-value" id="batteryVoltage">0.0 V</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Corrente:</span>
+                        <span class="metric-value" id="batteryCurrent">0.0 A</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Potência:</span>
+                        <span class="metric-value" id="batteryPower">0.0 kW</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Status:</span>
+                        <span class="metric-value" id="batteryCharging">-</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Prioridade:</span>
+                        <span class="metric-value" id="batteryPriority">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diesel -->
+            <div class="card source-card" id="dieselCard">
+                <div class="source-header">
+                    <h3>⛽ Diesel</h3>
+                    <span class="source-status" id="dieselStatus">Inativa</span>
+                </div>
+                <div class="source-metrics">
+                    <div class="metric-row">
+                        <span class="metric-label">Tensão:</span>
+                        <span class="metric-value" id="dieselVoltage">0.0 V</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Corrente:</span>
+                        <span class="metric-value" id="dieselCurrent">0.0 A</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Potência:</span>
+                        <span class="metric-value" id="dieselPower">0.0 kW</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Custo Combustível:</span>
+                        <span class="metric-value" id="dieselFuelCost">R$ 0.00/L</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Custo:</span>
+                        <span class="metric-value" id="dieselCost">R$ 0.00/kWh</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Prioridade:</span>
+                        <span class="metric-value" id="dieselPriority">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concessionária -->
+            <div class="card source-card" id="gridCard">
+                <div class="source-header">
+                    <h3>🏢 Concessionária</h3>
+                    <span class="source-status" id="gridStatus">Inativa</span>
+                </div>
+                <div class="source-metrics">
+                    <div class="metric-row">
+                        <span class="metric-label">Tensão:</span>
+                        <span class="metric-value" id="gridVoltage">0.0 V</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Corrente:</span>
+                        <span class="metric-value" id="gridCurrent">0.0 A</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Potência:</span>
+                        <span class="metric-value" id="gridPower">0.0 kW</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Hora Atual:</span>
+                        <span class="metric-value" id="gridHour">0h</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Tarifa Atual:</span>
+                        <span class="metric-value" id="gridTariff">R$ 0.00/kWh</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Prioridade:</span>
+                        <span class="metric-value" id="gridPriority">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configurações -->
+        <div class="card">
+            <h2>⚙️ Configurações</h2>
+            <div class="config-section">
+                <h3>Prioridades das Fontes (1 = maior prioridade)</h3>
+                <div class="config-grid">
+                    <div class="config-item">
+                        <label for="prioritySolar">Solar:</label>
+                        <input type="number" id="prioritySolar" min="1" max="4" value="1">
+                    </div>
+                    <div class="config-item">
+                        <label for="priorityBattery">Bateria:</label>
+                        <input type="number" id="priorityBattery" min="1" max="4" value="2">
+                    </div>
+                    <div class="config-item">
+                        <label for="priorityGrid">Concessionária:</label>
+                        <input type="number" id="priorityGrid" min="1" max="4" value="3">
+                    </div>
+                    <div class="config-item">
+                        <label for="priorityDiesel">Diesel:</label>
+                        <input type="number" id="priorityDiesel" min="1" max="4" value="4">
+                    </div>
+                </div>
+                <button id="savePrioritiesBtn" class="btn btn-primary">💾 Salvar Prioridades</button>
+            </div>
+
+            <div class="config-section">
+                <h3>Tabela de Tarifas (R$/kWh)</h3>
+                <div class="tariff-grid" id="tariffGrid">
+                    <!-- Será preenchido via JavaScript -->
+                </div>
+                <button id="saveTariffBtn" class="btn btn-primary">💾 Salvar Tarifas</button>
+            </div>
+        </div>
+
+        <!-- Logs -->
+        <div class="card">
+            <h2>📋 Logs do Sistema</h2>
+            <div class="logs-container" id="logsContainer">
+                <p class="text-muted">Aguardando logs...</p>
+            </div>
+            <button id="exportReportBtn" class="btn btn-secondary">📥 Exportar Relatório</button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
